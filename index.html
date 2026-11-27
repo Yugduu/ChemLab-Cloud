@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Explore molecular structures, run virtual experiments, and keep a chemistry research notebook." />
+    <meta name="theme-color" content="#f5f7fb" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>ChemLab Cloud</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('chemlab-theme');
+        document.documentElement.dataset.theme = ['light', 'dark'].includes(theme)
+          ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

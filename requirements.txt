@@ -1,0 +1,4 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+rdkit>=2025.3,<2027
+pandas>=2.2,<4
