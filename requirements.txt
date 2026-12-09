@@ -2,3 +2,6 @@ fastapi>=0.115,<1
 uvicorn>=0.34,<1
 rdkit>=2025.3,<2027
 pandas>=2.2,<4
+pg8000>=1.31,<2
+streamlit==1.68.0
+httpx>=0.28,<1

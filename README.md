@@ -27,6 +27,16 @@ Open [ChemLab Cloud](http://localhost:5173). The [interactive API documentation]
 
 To verify a production frontend build, run `npm run build` or `npm.cmd run build` on Windows. Use `npm run preview` with the API running to try that build locally.
 
+## Deploy with Streamlit Community Cloud
+
+Streamlit hosts the original React interface in a custom component. Its API requests are passed to the existing FastAPI application within the Python process. Run it locally with `python -m streamlit run streamlit_app.py` after installing `requirements.txt`. The sidebar, search, themes, simulations, molecular viewer, calculators and notebook use the same React components as the local website.
+
+Push `streamlit_app.py`, `requirements.txt`, the complete `backend` directory and the prebuilt `streamlit_frontend` directory to GitHub. At https://share.streamlit.io choose Create app, select your repository and its branch, set Main file path to `streamlit_app.py`, select Python 3.13 in Advanced settings, and deploy. Streamlit supplies a new `streamlit.app` address.
+
+The notebook is isolated by a random identifier stored in each browser. Without `DATABASE_URL`, notebooks use the server's SQLite database and may reset when the cloud server is replaced. For durable storage, set a managed Postgres `DATABASE_URL` in Streamlit secrets. Do not commit secrets to GitHub.
+
+To rebuild the component on Windows after changing React source, set `$env:VITE_STREAMLIT='true'`, run `npm.cmd run build -- --base ./ --outDir streamlit_frontend`, then clear the variable with `Remove-Item Env:VITE_STREAMLIT`. Upload the complete rebuilt directory.
+
 ## Deploy the container
 
 The `Dockerfile` builds the React frontend and serves it together with FastAPI. Use one container replica, route HTTPS traffic to the service, and attach a persistent disk at `/data`. The app reads the host’s `PORT` variable and defaults to `8080`. Set the host’s health check path to `/api/health`. Mount a fresh volume to start with an empty hosted notebook database. [Railway Dockerfile docs](https://docs.railway.com/builds/dockerfiles) · [Railway volumes](https://docs.railway.com/volumes)
@@ -39,6 +49,18 @@ docker run --rm -p 127.0.0.1:8080:8080 -v chemlab-data:/data chemlab-cloud
 ```
 
 Hosted notebooks and recent activity are private to the browser that created them. The app uses a secure cookie to recognize that browser. Clearing site cookies or switching browsers opens a fresh notebook. The local development database is separate from the deployed database.
+
+### Run the frontend and API on Vercel
+
+Deploy this repository with the Vite framework preset. In the Vercel project, connect a managed Postgres database through the Marketplace (for example, Neon), and make its pooled connection string available to the API as `DATABASE_URL`. Select Production and any Preview environments you plan to deploy. The API creates its own tables in an empty database. Keep the connection string in Vercel's environment settings.
+
+Leave `CHEMLAB_API_ORIGIN` unset. The root `vercel.mjs` forwards chemistry requests to the Python function and serves the React app for direct links. After deploying, verify `/api/health` and `/lab`, run a simulation, and save and reload a notebook entry. Local SQLite data is separate from the Vercel database.
+
+### Use Vercel with an existing Docker backend
+
+Deploy the Docker service above with a persistent disk first. Confirm that the backend's public HTTPS `/api/health` returns `{"status":"ok"}`. In the Vercel project settings, set `CHEMLAB_API_ORIGIN` to that service's HTTPS origin, without `/api` or another path, and deploy this repository with the Vite framework preset.
+
+The root `vercel.mjs` sends `/api/*` to the Docker service and serves the React app for direct links to pages like `/lab`. API requests stay on the Vercel site from the browser's perspective, so the notebook cookie is scoped to that site. Keep the API backend on a different hostname from the Vercel frontend. After deployment, verify `/api/health` and `/lab` on the Vercel domain, run a simulation, and save and reload a notebook entry.
 
 ## Modules and models
 
