@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import io
+import hashlib
 import tempfile
 from zipfile import ZipFile
 import os
@@ -8911,15 +8912,16 @@ FRONTEND_BUNDLE = (
 )
 
 @st.cache_resource
-def unpack_interface():
+def unpack_interface(bundle):
     directory = Path(tempfile.mkdtemp(prefix="chemlab-interface-"))
-    with ZipFile(io.BytesIO(base64.b64decode(FRONTEND_BUNDLE))) as archive:
+    with ZipFile(io.BytesIO(base64.b64decode(bundle))) as archive:
         archive.extractall(directory)
     return directory
 
 
-frontend = unpack_interface()
-render_app = components.declare_component("chemlab_react", path=str(frontend))
+frontend = unpack_interface(FRONTEND_BUNDLE)
+build_id = hashlib.sha256(FRONTEND_BUNDLE.encode()).hexdigest()[:12]
+render_app = components.declare_component(f"chemlab_react_{build_id}", path=str(frontend))
 st.session_state.setdefault("api_results", {})
 incoming = render_app(responses=list(st.session_state.api_results.values()), key="chemlab", default=None)
 if incoming:
